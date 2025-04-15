@@ -30,7 +30,7 @@ def main():
         # Text input
         user_text = st.text_area("Enter Text", placeholder="Type or paste your text here...", height=150, key="text_input")
         if user_text:
-            handle_input(user_text, translation, lang_detect, audio_processor)
+            handle_input(user_text, "text", translation, lang_detect, audio_processor)
 
     with tab2:
         # Audio input
@@ -38,7 +38,7 @@ def main():
         if audio_file:
             user_text = audio_processor.transcribe_audio(audio_file)
             st.write(f"Transcribed Text: {user_text}")
-            handle_input(user_text, translation, lang_detect, audio_processor)
+            handle_input(user_text, "audio", translation, lang_detect, audio_processor)
 
     with tab3:
         # Document input
@@ -46,10 +46,10 @@ def main():
         if doc_file:
             user_text = doc_file.read().decode("utf-8")
             st.write(f"Document Text: {user_text}")
-            handle_input(user_text, translation, lang_detect, audio_processor)
+            handle_input(user_text, "doc", translation, lang_detect, audio_processor)
 
 # Handle input processing
-def handle_input(text, translation, lang_detect, audio_processor):
+def handle_input(text, input_type, translation, lang_detect, audio_processor):
     # Auto-detect source language with options
     if len(text) < 10:  # Minimum length for reliable detection
         detected_options = [("English", 1.0, "English")]
@@ -73,7 +73,7 @@ def handle_input(text, translation, lang_detect, audio_processor):
         "Japanese": "日本語",
     }
     display_options = ["Auto"] + [f"{native_lang_map.get(lang, lang)} ({conf:.2f})" for lang, conf, _ in detected_options] + list(translation.LANGUAGES.keys())
-    override_lang = st.selectbox("Override Detected Language", display_options, index=0, key="override_lang")
+    override_lang = st.selectbox("Override Detected Language", display_options, index=0, key=f"override_lang_{input_type}")
 
     # Map override selection to supported language
     if override_lang != "Auto":
@@ -88,11 +88,11 @@ def handle_input(text, translation, lang_detect, audio_processor):
     # Target language selection with native names
     target_options = {lang: native_lang_map.get(lang, lang) for lang in translation.LANGUAGES}
     target_lang = st.selectbox("Target Language", [target_options[lang] for lang in translation.LANGUAGES],
-                              index=1, key="target_lang", format_func=lambda x: x)
+                              index=1, key=f"target_lang_{input_type}", format_func=lambda x: x)
     target_lang = next(key for key, value in target_options.items() if value == target_lang)
 
     # Translate button
-    if st.button("Translate", key="translate_button"):
+    if st.button("Translate", key=f"translate_button_{input_type}"):
         with st.spinner("Translating..."):
             try:
                 # Translate the text
@@ -102,7 +102,7 @@ def handle_input(text, translation, lang_detect, audio_processor):
                 st.markdown("<h3 style='color: #2E86C1;'>Translation Result</h3>", unsafe_allow_html=True)
                 
                 # Output options: Text and Audio
-                output_option = st.radio("Output Format", ["Text", "Audio"], key="output_option")
+                output_option = st.radio("Output Format", ["Text", "Audio"], key=f"output_option_{input_type}")
                 
                 if output_option == "Text":
                     st.success("Translated Text:")
