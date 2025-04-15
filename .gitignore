@@ -8,6 +8,10 @@ venv/
 env/
 .env
 
+# Ignore temporary files
+temp_audio.wav
+output_audio.mp3
+
 # Ignore IDE files
 .vscode/
 .idea/
