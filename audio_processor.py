@@ -37,7 +37,7 @@ def text_to_speech(text, target_lang, max_retries=2):
                 if audio_buffer.getbuffer().nbytes > 0:
                     st.success(f"Audio generated for {target_lang} on attempt {attempt + 1}")
                     return audio_buffer
-                time.sleep(2 ** attempt)  # Exponential backoff
+                time.sleep(2 ** attempt)  # Exponential backoff for rate limits
             except Exception as e:
                 st.warning(f"Attempt {attempt + 1} failed: {str(e)}")
                 if attempt == max_retries - 1:
