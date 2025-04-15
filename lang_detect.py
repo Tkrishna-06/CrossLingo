@@ -15,6 +15,7 @@ def detect_language(text):
             "Russian": "ru",
             "Hindi": "hi",
             "Japanese": "ja"
+        }
         return lang_map.get(lang_code, "English")  # Default to English if not mapped
     except:
         return "English"  # Fallback if detection fails
