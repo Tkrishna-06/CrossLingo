@@ -15,12 +15,13 @@ def main():
 
     col1, col2 = st.columns([1, 1])
     with col1:
-        input_type = st.radio("Input", ["Text", "File Upload"], horizontal=True, key="input_type")
-        user_text = st.text_area("Enter or paste text", height=150, key="text_input").strip() if input_type == "Text" else ""
+        st.markdown("<div style='margin-bottom: 10px;'></div>", unsafe_allow_html=True)  # Spacing
+        input_type = st.radio("Input", ["Text", "File Upload"], horizontal=True, label_visibility="collapsed", key="input_type")
+        user_text = st.text_area("Enter or paste text", height=200, key="text_input").strip() if input_type == "Text" else ""
         if input_type == "File Upload":
-            doc_file = st.file_uploader("Upload TXT File", type=["txt"], key="doc_input", accept_multiple_files=False)
+            doc_file = st.file_uploader("Upload TXT File", type=["txt"], key="doc_input", accept_multiple_files=False, label_visibility="collapsed")
             user_text = doc_file.read().decode("utf-8").strip() if doc_file else ""
-
+        
         if user_text:
             start_time = time.time()
             detected_options = lang_detect.detect_language(user_text) if len(user_text) >= 10 else [("English", 1.0, "English")]
@@ -47,15 +48,16 @@ def main():
                         st.session_state.translated_text = translated_text
                         st.session_state.translation_time = time.time() - start_time
                     except Exception as e:
-                        st.error(f"Translation failed: {str(e)}. Using input as fallback.")
-                        st.session_state.translated_text = user_text
+                        st.session_state.translated_text = user_text  # Fallback to input
                         st.session_state.translation_time = time.time() - start_time
+                        st.warning(f"Translation error: {str(e)}. Using input as fallback.")
 
     with col2:
+        st.markdown("<div style='margin-bottom: 10px;'></div>", unsafe_allow_html=True)  # Matching spacing
         if "translated_text" in st.session_state and st.session_state.translated_text:
-            st.text_area("Translation:", value=st.session_state.translated_text, height=len(st.session_state.translated_text.splitlines()) * 20 + 50, key="output_area")
+            st.text_area("Translation:", value=st.session_state.translated_text, height=200, key="output_area")
             st.write(f"Translation time: {st.session_state.translation_time:.2f} seconds")
-            output_option = st.radio("Output", ["Text", "Audio"], horizontal=True, key="output_option")
+            output_option = st.radio("Output", ["Text", "Audio"], horizontal=True, label_visibility="collapsed", key="output_option")
             if output_option == "Audio":
                 audio = audio_processor.text_to_speech(st.session_state.translated_text, target_lang)
                 if audio and audio.getbuffer().nbytes > 0:
@@ -68,7 +70,7 @@ def main():
                         st.audio(audio_fallback, format="audio/mp3")
                         st.success("Fallback audio in English playing.")
                     else:
-                        st.error("Audio generation failed. Try again later or use English/French.")
+                        st.error("Audio generation failed. Try again later.")
 
     st.markdown("""
         <p style='font-size: small; color: grey; text-align: center; margin-top: 20px;'>
