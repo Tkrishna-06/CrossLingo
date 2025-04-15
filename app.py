@@ -15,13 +15,13 @@ def main():
 
     col1, col2 = st.columns([1, 1])
     with col1:
-        st.markdown("<div style='margin-bottom: 10px;'></div>", unsafe_allow_html=True)  # Spacing
+        st.markdown("<div style='margin-bottom: 10px;'></div>", unsafe_allow_html=True)
         input_type = st.radio("Input", ["Text", "File Upload"], horizontal=True, label_visibility="collapsed", key="input_type")
         user_text = st.text_area("Enter or paste text", height=200, key="text_input").strip() if input_type == "Text" else ""
         if input_type == "File Upload":
             doc_file = st.file_uploader("Upload TXT File", type=["txt"], key="doc_input", accept_multiple_files=False, label_visibility="collapsed")
             user_text = doc_file.read().decode("utf-8").strip() if doc_file else ""
-        
+
         if user_text:
             start_time = time.time()
             detected_options = lang_detect.detect_language(user_text) if len(user_text) >= 10 else [("English", 1.0, "English")]
@@ -53,7 +53,7 @@ def main():
                         st.warning(f"Translation error: {str(e)}. Using input as fallback.")
 
     with col2:
-        st.markdown("<div style='margin-bottom: 10px;'></div>", unsafe_allow_html=True)  # Matching spacing
+        st.markdown("<div style='margin-bottom: 10px;'></div>", unsafe_allow_html=True)
         if "translated_text" in st.session_state and st.session_state.translated_text:
             st.text_area("Translation:", value=st.session_state.translated_text, height=200, key="output_area")
             st.write(f"Translation time: {st.session_state.translation_time:.2f} seconds")
