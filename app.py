@@ -79,9 +79,7 @@ def handle_input(text, input_type, translation, lang_detect, audio_processor):
     if override_lang != "Auto":
         selected_lang = next((lang for lang, _, _ in detected_options if native_lang_map.get(lang, lang) in override_lang), override_lang)
         st.session_state.source_lang = selected_lang
-        if selected_lang not in translation.SUPPORTED_PAIRS.get(st.session_state.source_lang, []):
-            st.session_state.source_lang = "English"
-            st.warning(f"Translation from {native_lang_map.get(selected_lang, selected_lang)} is not supported. Using English instead.")
+        # No strict pair check, just warn if model fails later
 
     st.info(f"Selected Source Language: {native_lang_map.get(st.session_state.source_lang, st.session_state.source_lang)}")
 
@@ -114,7 +112,7 @@ def handle_input(text, input_type, translation, lang_detect, audio_processor):
                     if st.session_state.audio_path:
                         st.audio(st.session_state.audio_path)
                     else:
-                        st.error("Failed to generate audio. Please try again or check the input.")
+                        st.error("Failed to generate audio. Please check the target language or server permissions.")
                 
                 # Show footer after translation
                 st.markdown("""
