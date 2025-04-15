@@ -36,6 +36,7 @@ def main():
             target_lang_display = st.selectbox("To", target_options, index=target_options.index("हिन्दी") if "हिन्दी" in target_options else 0, key="target_lang")
             target_lang = next((k for k, v in native_lang_map.items() if v == target_lang_display), "Hindi")
 
+            # Trigger translation only on button press, no Ctrl+Enter
             if st.button("Translate", key="translate_btn"):
                 with st.spinner("Translating..."):
                     start_time = time.time()
@@ -53,7 +54,7 @@ def main():
         if "translated_text" in st.session_state and st.session_state.translated_text:
             line_count = max(len(st.session_state.translated_text.splitlines()), len(user_text.splitlines()))
             output_height = max(200, line_count * 20 + 50)
-            st.text_area("Translation:", value=st.session_state.translated_text, height=output_height, key="output_area")
+            st.text_area("Translation:", value=st.session_state.translated_text, height=output_height, key="output_area", disabled=True)  # Disabled to avoid editing
             st.write(f"Translation time: {st.session_state.translation_time:.2f} seconds")
             output_option = st.radio("Output", ["Text", "Audio"], horizontal=True, label_visibility="collapsed", key="output_option")
             if output_option == "Audio":
