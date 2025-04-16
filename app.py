@@ -3,7 +3,10 @@ import importlib
 from io import BytesIO
 import time
 
-st.set_page_config(page_title="Multilingual Translator", page_icon="🌐", layout="wide")
+st.set_page_config(page_title="Multilingual Translator", page_icon="🌐", layout="centered")
+
+# Import LANGUAGES from translation.py
+from translation import LANGUAGES
 
 def main():
     translation = importlib.import_module("translation")
@@ -19,17 +22,12 @@ def main():
     with col1:
         detected_options = lang_detect.detect_language(st.session_state.get("user_text", "")) if st.session_state.get("user_text", "").strip() and len(st.session_state.get("user_text", "").strip()) >= 10 else [("English", 1.0, "English")]
         source_lang = detected_options[0][0] if detected_options else "English"
-        native_lang_map = {
-            "en": ("English", "English"), "fr": ("Français", "French"), "es": ("Español", "Spanish"),
-            "de": ("Deutsch", "German"), "hi": ("हिन्दी", "Hindi"), "zh": ("中文", "Chinese"),
-            "ar": ("العربية", "Arabic"), "ru": ("Русский", "Russian"), "ja": ("日本語", "Japanese")
-        }
         source_lang_code = next((k for k, v in LANGUAGES.items() if v[1] == source_lang), "en")
-        source_lang_display = st.selectbox("Source Language", [native_lang_map[source_lang_code][0]] + [v[0] for v in native_lang_map.values()], index=0, key="source_lang", help="Auto-detected, override if needed")
-        source_lang = next((k for k, v in native_lang_map.items() if v[0] == source_lang_display), "en")
+        source_lang_display = st.selectbox("Source Language", [LANGUAGES[source_lang_code][0]] + [v[0] for v in LANGUAGES.values()], index=0, key="source_lang", help="Auto-detected, override if needed")
+        source_lang = next((k for k, v in LANGUAGES.items() if v[0] == source_lang_display), "en")
     with col2:
-        target_lang_display = st.selectbox("Target Language", [v[0] for v in native_lang_map.values()], index=list(native_lang_map.values()).index(native_lang_map["hi"]), key="target_lang")
-        target_lang = next((k for k, v in native_lang_map.items() if v[0] == target_lang_display), "hi")
+        target_lang_display = st.selectbox("Target Language", [v[0] for v in LANGUAGES.values()], index=list(LANGUAGES.values()).index(LANGUAGES["hi"]), key="target_lang")
+        target_lang = next((k for k, v in LANGUAGES.items() if v[0] == target_lang_display), "hi")
 
     # Input Section
     if "user_text" not in st.session_state:
@@ -82,7 +80,6 @@ def trigger_translation(translation, lang_detect, audio_processor):
             st.warning(f"Translation issue: {str(e)}. Using input as fallback.")
         finally:
             spinner.empty()
-        st.session_state.translation_time = time.time() - start_time
 
 def copy_to_clipboard():
     st.clipboard(st.session_state.translated_text)
