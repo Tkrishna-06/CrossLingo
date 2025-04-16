@@ -3,7 +3,7 @@ import importlib
 from io import BytesIO
 import time
 
-st.set_page_config(page_title="Multilingual Translator", page_icon="🌐", layout="centered")
+st.set_page_config(page_title="Multilingual Translator", layout="centered")
 
 # Import LANGUAGES from translation.py
 from translation import LANGUAGES
