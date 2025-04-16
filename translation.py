@@ -1,3 +1,4 @@
+import streamlit as st
 from transformers import MarianTokenizer, MarianMTModel
 import torch
 
