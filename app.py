@@ -3,7 +3,7 @@ import importlib
 from io import BytesIO
 import time
 
-st.set_page_config(page_title="Multilingual Translator", layout="centered")
+st.set_page_config(page_title="Multilingual Translator", page_icon="🌐", layout="centered")
 
 # Import LANGUAGES from translation.py
 from translation import LANGUAGES
@@ -41,7 +41,7 @@ def main():
             if user_text:
                 st.session_state.user_text = user_text.read().decode("utf-8").strip()
         st.markdown(f"<small style='color: grey;'>Characters: {len(st.session_state.user_text)}/1000</small>", unsafe_allow_html=True)
-        st.button("Translate", key="translate_btn", on_click=trigger_translation, args=(translation, lang_detect, audio_processor,), label_visibility="hidden")
+        st.button("Translate", key="translate_btn", on_click=trigger_translation, args=(translation, lang_detect, audio_processor,))
 
     # Output Section
     col_output = st.container()
