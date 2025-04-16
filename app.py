@@ -12,7 +12,7 @@ def main():
 
     # Header
     st.markdown("<h1 style='text-align: center; color: #2E86C1;'>Multilingual Translator</h1>", unsafe_allow_html=True)
-    st.markdown("<p style='text-align: center; color: #666;'>Translate text like Google Translate</p>", unsafe_allow_html=True)
+    st.markdown("<p style='text-align: center; color: #666;'>Translate Text</p>", unsafe_allow_html=True)
 
     # Language Controls
     col_lang, col_target = st.columns([1, 1])
