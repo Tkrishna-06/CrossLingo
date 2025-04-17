@@ -49,7 +49,7 @@ def main():
         st.markdown("<p style='text-align: center; color: #666;'>Translate text like Google Translate</p>", unsafe_allow_html=True)
 
         # Language and Input/Output Layout
-        col1, col2 = st.columns([1, 1])  # Adjust column widths for larger boxes
+        col1, col2 = st.columns([1, 1])  # Equal width for larger boxes
         with col1:
             detected_options = lang_detect.detect_language(st.session_state.get("input_text", "")) if st.session_state.get("input_text", "").strip() else [("Auto-detect", 1.0, "Auto-detect")]
             source_lang = detected_options[0][2] if detected_options[0][0] != "Auto-detect" else "Auto-detect"
@@ -104,7 +104,7 @@ def play_audio(audio_processor):
         target_lang = next((k for k, v in LANGUAGES.items() if v[0] == st.session_state.target_lang.split(" (")[0]), "en")
         audio = audio_processor.text_to_speech(st.session_state.translated_text, target_lang)
         if audio and audio.getbuffer().nbytes > 0:
-            st.audio(audio, format="audio/mp3")
+            st.audio(audio, format="audio/mp3")  # Removed 'key' argument
 
 if __name__ == "__main__":
     main()
