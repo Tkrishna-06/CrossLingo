@@ -1,5 +1,6 @@
 from langdetect import detect_langs
 
+# Function to detect the language of the input text
 def detect_language(text):
     try:
         if not text.strip() or len(text) < 3:
