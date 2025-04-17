@@ -1,6 +1,7 @@
 from gtts import gTTS
 import io
 
+# Function to convert translated text to speech
 def text_to_speech(text, target_lang):
     try:
         if not text:
@@ -15,5 +16,5 @@ def text_to_speech(text, target_lang):
             return audio_buffer
         return None
     except Exception as e:
-        print(f"Audio error: {e}")
+        print(f"Audio error: {e}")  # Debug print
         return None
