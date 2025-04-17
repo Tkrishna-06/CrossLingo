@@ -113,15 +113,13 @@ def trigger_translation(translation_module, language_detector, audio_processor_m
         try:
             translated_text = translation_module.translate(user_input_text, source_lang_code, target_lang_code)
             if time.time() - start_time > 20:  # Timeout after 20 seconds
-                st.error("Translation took too long, reverting to input.")
-                translated_text = user_input_text
-            if translated_text and len(translated_text.split()) > 2:
+                st.session_state.translated_text = user_input_text  # Revert silently
+            elif translated_text and len(translated_text.split()) > 2:
                 st.session_state.translated_text = translated_text
             else:
-                st.session_state.translated_text = user_input_text
-        except Exception as e:
-            st.error(f"Translation failed: {e}")
-            st.session_state.translated_text = user_input_text
+                st.session_state.translated_text = user_input_text  # Revert silently for other failures
+        except Exception:
+            st.session_state.translated_text = user_input_text  # Revert silently on exception
 
 # Handle audio playback with error handling
 def play_audio(audio_processor_module):
