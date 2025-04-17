@@ -51,7 +51,7 @@ def main():
         st.markdown("<h1 style='text-align: center; color: #4285F4;'>Multilingual Translator</h1>", unsafe_allow_html=True)
         st.markdown("<p style='text-align: center; color: #666;'>Effortless Multilingual Translation</p>", unsafe_allow_html=True)
 
-        # Custom CSS to override file uploader size limit display
+        # Custom CSS to hide size limit and show only file types
         st.markdown(
             """
             <style>
@@ -64,7 +64,7 @@ def main():
                 font-size: 0.8em !important;
             }
             .stFileUploader label::after {
-                content: 'Limit 1MB per file • TXT, DOCX, PDF' !important;
+                content: 'TXT, DOCX, PDF' !important;
             }
             </style>
             """,
@@ -92,6 +92,9 @@ def main():
             st.selectbox("Target Language", options=target_options, index=target_options.index(f"{LANGUAGES['en'][0]} ({LANGUAGES['en'][1]})") if "English" not in source_lang_display else 0, key="target_lang")
             if "translated_text" in st.session_state:
                 st.text_area("Output Text", value=st.session_state.translated_text, height=400, key="output_text", disabled=True, label_visibility="hidden")
+                # Play audio button and playback below output
+                if st.button("🔊", key="audio_btn", on_click=play_audio, args=(audio_processor_module,), help="Play audio", use_container_width=False):
+                    pass
         # Footer
         if "translated_text" in st.session_state:
             st.markdown("""
@@ -102,9 +105,6 @@ def main():
                     </a>
                 </p>
             """, unsafe_allow_html=True)
-            # Play audio button and playback below output
-            if st.button("🔊", key="audio_btn", on_click=play_audio, args=(audio_processor_module,), help="Play audio", use_container_width=False):
-                pass
 
     except Exception as e:
         st.error(f"App error: {e}")
