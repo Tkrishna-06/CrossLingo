@@ -3,6 +3,7 @@ import importlib
 from io import BytesIO
 import docx
 from PyPDF2 import PdfReader
+import time
 
 st.set_page_config(page_title="Multilingual Translator", page_icon="🌐", layout="wide")
 
@@ -129,11 +130,12 @@ def main():
     except Exception as e:
         st.error(f"App error: {e}")
 
-# Function to trigger translation process with progress indicator
+# Function to trigger translation process with progress indicator and timeout
 def trigger_translation(translation_module, language_detector, audio_processor_module):
     user_input_text = st.session_state.get("user_input_text", "").strip()
     if user_input_text:
         with st.spinner("Translating..."):
+            start_time = time.time()
             source_lang = st.session_state.source_lang.split(" (")[0] if " (" in st.session_state.source_lang else st.session_state.source_lang
             target_lang = st.session_state.target_lang.split(" (")[0] if " (" in st.session_state.target_lang else st.session_state.target_lang
             if source_lang == "Auto-detect":
@@ -143,6 +145,9 @@ def trigger_translation(translation_module, language_detector, audio_processor_m
                 source_lang_code = next((k for k, v in LANGUAGES.items() if v[0] == source_lang), "en")
             target_lang_code = next((k for k, v in LANGUAGES.items() if v[0] == target_lang), "hi")
             translated_text = translation_module.translate(user_input_text, source_lang_code, target_lang_code)
+            if time.time() - start_time > 10:  # Timeout after 10 seconds
+                st.error("Translation took too long, reverting to input.")
+                translated_text = user_input_text
             if translated_text and len(translated_text.split()) > 2:  # Basic validation
                 st.session_state.translated_text = translated_text
             else:
