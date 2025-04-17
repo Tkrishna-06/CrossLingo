@@ -130,7 +130,7 @@ def main():
     except Exception as e:
         st.error(f"App error: {e}")
 
-# Function to trigger translation process with progress indicator and timeout
+# Function to trigger translation process with progress indicator and adjusted timeout
 def trigger_translation(translation_module, language_detector, audio_processor_module):
     user_input_text = st.session_state.get("user_input_text", "").strip()
     if user_input_text:
@@ -145,7 +145,7 @@ def trigger_translation(translation_module, language_detector, audio_processor_m
                 source_lang_code = next((k for k, v in LANGUAGES.items() if v[0] == source_lang), "en")
             target_lang_code = next((k for k, v in LANGUAGES.items() if v[0] == target_lang), "hi")
             translated_text = translation_module.translate(user_input_text, source_lang_code, target_lang_code)
-            if time.time() - start_time > 10:  # Timeout after 10 seconds
+            if time.time() - start_time > 15:  # Increased timeout to 15 seconds
                 st.error("Translation took too long, reverting to input.")
                 translated_text = user_input_text
             if translated_text and len(translated_text.split()) > 2:  # Basic validation
