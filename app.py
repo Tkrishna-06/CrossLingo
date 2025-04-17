@@ -49,14 +49,14 @@ def main():
         st.markdown("<p style='text-align: center; color: #666;'>Translate text like Google Translate</p>", unsafe_allow_html=True)
 
         # Language and Input/Output Layout
-        col1, col2 = st.columns(2)
+        col1, col2 = st.columns([1, 1])  # Adjust column widths for larger boxes
         with col1:
             detected_options = lang_detect.detect_language(st.session_state.get("input_text", "")) if st.session_state.get("input_text", "").strip() else [("Auto-detect", 1.0, "Auto-detect")]
             source_lang = detected_options[0][2] if detected_options[0][0] != "Auto-detect" else "Auto-detect"
             source_lang_code = next((k for k, v in LANGUAGES.items() if v[1] == source_lang), "hi") if source_lang != "Auto-detect" else "auto"
             source_options = ["Auto-detect"] + [f"{v[0]} ({v[1]})" for v in LANGUAGES.values()]
             st.selectbox("Source Language", options=source_options, index=0 if source_lang == "Auto-detect" else source_options.index(f"{LANGUAGES[source_lang_code][0]} ({source_lang})"), key="source_lang")
-            input_text = st.text_area("Input Text", height=300, key="input_text", label_visibility="hidden")
+            input_text = st.text_area("Input Text", height=400, key="input_text", placeholder="Enter text here", label_visibility="hidden")
             input_type = st.radio("Input Type", ["Text", "File"], horizontal=True, label_visibility="hidden", key="input_type")
             if input_type == "File":
                 st.file_uploader("Upload File", type=["txt", "docx", "pdf"], key="file_input", on_change=on_file_upload, label_visibility="hidden")
@@ -68,12 +68,19 @@ def main():
             target_options = [f"{v[0]} ({v[1]})" for v in LANGUAGES.values() if v[0] != source_lang_display and v[1] != source_lang_display]
             st.selectbox("Target Language", options=target_options, index=target_options.index(f"{LANGUAGES['en'][0]} ({LANGUAGES['en'][1]})") if "English" not in source_lang_display else 0, key="target_lang")
             if "translated_text" in st.session_state:
-                st.text_area("Output Text", value=st.session_state.translated_text, height=300, key="output_text", disabled=True, label_visibility="hidden")
+                st.text_area("Output Text", value=st.session_state.translated_text, height=400, key="output_text", disabled=True, label_visibility="hidden")
                 if st.button("🔊", key="audio_btn", on_click=play_audio, args=(audio_processor,), help="Play audio", use_container_width=False):
                     pass
         # Footer
         if "translated_text" in st.session_state:
-            st.markdown("<p style='text-align: center; color: #666;'>Developed by Krishna Prakash <a href='https://www.linkedin.com/in/krishna-prakash-123456' target='_blank'>LinkedIn</a></p>", unsafe_allow_html=True)
+            st.markdown("""
+                <p style="font-size: small; color: grey; text-align: center;">
+                    Developed By: Krishna Prakash
+                    <a href="https://www.linkedin.com/in/krishnaprakash-profile/" target="_blank">
+                        <img src="https://img.icons8.com/ios-filled/30/0077b5/linkedin.png" alt="LinkedIn" style="vertical-align: middle; margin: 0 5px;"/>
+                    </a>
+                </p>
+            """, unsafe_allow_html=True)
 
     except Exception as e:
         st.error(f"App error: {e}")
@@ -97,7 +104,7 @@ def play_audio(audio_processor):
         target_lang = next((k for k, v in LANGUAGES.items() if v[0] == st.session_state.target_lang.split(" (")[0]), "en")
         audio = audio_processor.text_to_speech(st.session_state.translated_text, target_lang)
         if audio and audio.getbuffer().nbytes > 0:
-            st.audio(audio, format="audio/mp3", key=f"audio_{id(st.session_state)}")
+            st.audio(audio, format="audio/mp3")
 
 if __name__ == "__main__":
     main()
