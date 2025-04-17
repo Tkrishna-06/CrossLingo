@@ -10,7 +10,7 @@ def detect_language(text):
             "de": ("Deutsch", "German"), "hi": ("हिन्दी", "Hindi"), "zh": ("中文", "Chinese"),
             "ar": ("العربية", "Arabic"), "ru": ("Русский", "Russian"), "ja": ("日本語", "Japanese")
         }
-        detected_options = [(native_lang_map.get(lang.lang, ("Auto-detect", "Auto-detect"))[1], lang.prob, native_lang_map.get(lang.lang, ("Auto-detect", "Auto-detect"))[0]) for lang in lang_detections if lang.prob >= 0.2]
+        detected_options = [(native_lang_map.get(lang.lang, ("Auto-detect", "Auto-detect"))[0], lang.prob, native_lang_map.get(lang.lang, ("Auto-detect", "Auto-detect"))[1]) for lang in lang_detections if lang.prob >= 0.2]
         return detected_options[:1] if detected_options else [("Auto-detect", 0.5, "Auto-detect")]
     except Exception:
         return [("Auto-detect", 0.5, "Auto-detect")]
