@@ -55,16 +55,16 @@ def main():
         st.markdown(
             """
             <style>
-            .stFileUploader > div > div > div {
-                display: none;
+            .stFileUploader > div > div > div[role="button"] {
+                display: none !important;
             }
             .stFileUploader label {
                 display: block !important;
-                color: #666;
-                font-size: 0.8em;
+                color: #666 !important;
+                font-size: 0.8em !important;
             }
             .stFileUploader label::after {
-                content: 'Limit 1MB per file • TXT, DOCX, PDF';
+                content: 'Limit 1MB per file • TXT, DOCX, PDF' !important;
             }
             </style>
             """,
@@ -109,20 +109,21 @@ def main():
     except Exception as e:
         st.error(f"App error: {e}")
 
-# Function to trigger translation process
+# Function to trigger translation process with progress indicator
 def trigger_translation(translation_module, language_detector, audio_processor_module):
-    text = st.session_state.get("user_input_text", "").strip()
-    if text:
-        source_lang = st.session_state.source_lang.split(" (")[0] if " (" in st.session_state.source_lang else st.session_state.source_lang
-        target_lang = st.session_state.target_lang.split(" (")[0] if " (" in st.session_state.target_lang else st.session_state.target_lang
-        if source_lang == "Auto-detect":
-            detected_options = language_detector.detect_language(text)
-            source_lang_code = next((k for k, v in LANGUAGES.items() if v[1] == detected_options[0][0]), "hi")
-        else:
-            source_lang_code = next((k for k, v in LANGUAGES.items() if v[0] == source_lang), "hi")
-        target_lang_code = next((k for k, v in LANGUAGES.items() if v[0] == target_lang), "en")
-        translated_text = translation_module.translate(text, source_lang_code, target_lang_code)
-        st.session_state.translated_text = translated_text or text
+    user_input_text = st.session_state.get("user_input_text", "").strip()
+    if user_input_text:
+        with st.spinner("Translating..."):
+            source_lang = st.session_state.source_lang.split(" (")[0] if " (" in st.session_state.source_lang else st.session_state.source_lang
+            target_lang = st.session_state.target_lang.split(" (")[0] if " (" in st.session_state.target_lang else st.session_state.target_lang
+            if source_lang == "Auto-detect":
+                detected_options = language_detector.detect_language(user_input_text)
+                source_lang_code = next((k for k, v in LANGUAGES.items() if v[1] == detected_options[0][0]), "hi")
+            else:
+                source_lang_code = next((k for k, v in LANGUAGES.items() if v[0] == source_lang), "hi")
+            target_lang_code = next((k for k, v in LANGUAGES.items() if v[0] == target_lang), "en")
+            translated_text = translation_module.translate(user_input_text, source_lang_code, target_lang_code)
+            st.session_state.translated_text = translated_text or user_input_text
 
 # Function to handle audio playback
 def play_audio(audio_processor_module):
