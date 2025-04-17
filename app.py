@@ -143,9 +143,9 @@ def trigger_translation(translation_module, language_detector, audio_processor_m
                 source_lang_code = next((k for k, v in LANGUAGES.items() if v[1] == detected_options[0][0]), "en")
             else:
                 source_lang_code = next((k for k, v in LANGUAGES.items() if v[0] == source_lang), "en")
-            target_lang_code = next((k for k, v in LANGUAGES.items() if v[0] == target_lang), "hi")
+            target_lang_code = next((k for k, v in LANGUAGES.items() if v[0] == target_lang), "en")
             translated_text = translation_module.translate(user_input_text, source_lang_code, target_lang_code)
-            if time.time() - start_time > 15:  # Increased timeout to 15 seconds
+            if time.time() - start_time > 20:  # Increased timeout to 20 seconds
                 st.error("Translation took too long, reverting to input.")
                 translated_text = user_input_text
             if translated_text and len(translated_text.split()) > 2:  # Basic validation
