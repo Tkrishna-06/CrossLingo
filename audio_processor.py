@@ -11,6 +11,9 @@ def text_to_speech(text, target_lang):
         audio_buffer = io.BytesIO()
         tts.write_to_fp(audio_buffer)
         audio_buffer.seek(0)
-        return audio_buffer if audio_buffer.getbuffer().nbytes > 0 else None
-    except Exception:
+        if audio_buffer.getbuffer().nbytes > 0:
+            return audio_buffer
+        return None
+    except Exception as e:
+        print(f"Audio error: {e}")
         return None
