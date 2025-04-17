@@ -6,3 +6,5 @@ langdetect
 speechrecognition
 gTTS
 sacremoses
+python-docx
+PyPDF2
